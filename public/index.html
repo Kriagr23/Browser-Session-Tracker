@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Session Tracker</title>
+</head>
+<body>
+  <h2>Active Sessions</h2>
+  <ul id="sessionList"></ul>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    const socket = io();
+    const list = document.getElementById('sessionList');
+
+    function addSession(session) {
+      const li = document.createElement('li');
+      li.id = session.sessionID;  // FIX: match backend field
+      li.textContent = `${session.sessionID} (${session.ipAddress})`;
+      list.appendChild(li);
+    }
+
+    socket.on('sessionCreated', addSession);
+    socket.on('sessionEnded', (session) => {
+      const li = document.getElementById(session.sessionID);
+      if (li) li.remove();
+    });
+
+    // Fetch existing sessions
+    fetch('/sessions')
+      .then(res => res.json())
+      .then(sessions => sessions.forEach(addSession));
+  </script>
+</body>
+</html>
